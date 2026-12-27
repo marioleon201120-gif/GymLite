@@ -1,0 +1,1250 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>BOSS MODE</title>
+<meta name="theme-color" content="#e8dcc8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="BOSS MODE">
+<link rel="apple-touch-icon" href="data:image/svg+xml,[STRIPPED]">
+<style>
+*{box-sizing:border-box;font-family:Inter,Arial,sans-serif;-webkit-tap-highlight-color:transparent}
+:root{--beige:#e8dcc8;--beige2:#d3bf9d;--cream:#faf7f1;--white:#fff;--grey:#8b857c;--line:#e5ddcf;--black:#11100e}
+body{margin:0;background:var(--cream);color:var(--black);padding:calc(18px + env(safe-area-inset-top)) 16px calc(108px + env(safe-area-inset-bottom));font-size:17px}
+h1{font-size:38px;letter-spacing:-1.5px;margin:4px 0}
+h2{font-size:23px;letter-spacing:-.6px;margin:0 0 14px}
+h3{margin:18px 0 8px}
+.muted{color:var(--grey);line-height:1.45}
+.card{background:var(--white);border:1px solid var(--line);border-radius:26px;padding:20px;margin:14px 0;animation:in .55s cubic-bezier(.18,.89,.28,1.15) both}
+.card.dark{background:var(--black);color:var(--cream);border-color:var(--black)}
+@keyframes in{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px;text-align:center}
+.big{font-size:28px;font-weight:900;letter-spacing:-1px}
+button,input,select,textarea{width:100%;min-height:56px;padding:15px;border-radius:17px;border:1px solid var(--line);background:var(--white);color:var(--black);font-size:17px;margin:5px 0;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--black);box-shadow:0 0 0 4px var(--beige)}
+button{background:var(--black);color:var(--cream);font-weight:900;border-color:var(--black);cursor:pointer}
+button:active{transform:scale(.95)}
+button.beige{background:var(--beige);color:var(--black);border-color:var(--beige2)}
+button.alt{background:var(--white);color:var(--black)}
+label{display:flex;gap:12px;align-items:center;min-height:58px;background:var(--cream);border:1px solid var(--line);padding:14px;border-radius:18px;margin:8px 0;cursor:pointer}
+label input{width:28px;height:28px;accent-color:var(--black);flex:0 0 auto}
+label:has(input:checked){background:var(--beige);border-color:var(--black)}
+label:has(input:checked) span{text-decoration:line-through}
+.bar{height:13px;background:#ece5d8;border-radius:99px;overflow:hidden;margin:8px 0}
+.bar i{display:block;height:100%;width:0;background:var(--black);border-radius:99px;transition:width .8s cubic-bezier(.18,.89,.28,1.25)}
+.ring{width:202px;height:202px;margin:14px auto;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--black) calc(var(--p)*1%),#ece5d8 0);animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.03)}}
+.ring>div{width:152px;height:152px;border-radius:50%;background:var(--cream);display:grid;place-items:center;text-align:center}
+#score{font-size:56px}
+.quote{font-size:22px;font-weight:900;line-height:1.35;text-align:center;margin:8px 0}
+.avatar{font-size:50px;text-align:center;animation:floaty 2.6s ease-in-out infinite}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+.badge{display:inline-block;padding:9px 12px;border-radius:99px;background:var(--white);border:1px solid var(--line);font-weight:800;margin:3px 2px;cursor:pointer;font-size:14px}
+.pill{display:inline-block;padding:10px 13px;border-radius:99px;background:var(--white);border:1px solid var(--line);margin:3px;cursor:pointer;font-weight:800;font-size:14px;white-space:nowrap}
+.pill.active{background:var(--black);color:var(--cream)}
+.scrollRow{display:flex;overflow-x:auto;padding:4px 0 10px;scrollbar-width:none}
+.scrollRow::-webkit-scrollbar{display:none}
+.nav{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(6,1fr);gap:5px;background:var(--black);padding:7px;border-radius:26px;z-index:30;box-shadow:0 18px 40px #0004}
+.nav button{background:transparent;border:0;color:var(--beige);min-height:52px;padding:10px 1px;font-size:11px;border-radius:17px;margin:0}
+.nav button.active{background:var(--beige);color:var(--black)}
+.page{display:none}.page.active{display:block;animation:in .45s both}
+.toast{position:fixed;left:50%;bottom:calc(102px + env(safe-area-inset-bottom));transform:translate(-50%,24px);background:var(--black);color:var(--cream);padding:13px 18px;border-radius:99px;font-weight:900;z-index:99;opacity:0;pointer-events:none;transition:.35s;white-space:nowrap}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.confetti{position:fixed;top:-16px;width:10px;height:16px;z-index:98;border-radius:3px;animation:fall 3s linear forwards}
+@keyframes fall{to{transform:translateY(115vh) rotate(900deg);opacity:0}}
+.machineGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.machine{background:var(--cream);border:1px solid var(--line);border-radius:22px;padding:16px 11px;text-align:center;cursor:pointer;min-height:150px;animation:in .45s both}
+.machine:active{transform:scale(.95)}
+.machine .icon{font-size:38px}
+.machine.selected{background:var(--black);color:var(--cream)}
+.machine.selected .muted{color:var(--beige)}
+.ex{border-top:1px solid var(--line);padding:14px 0}
+.sets{display:grid;grid-template-columns:46px 1fr 1fr;gap:7px;align-items:center}
+.sets input{min-height:50px;padding:11px}
+.bodyWrap{display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:center}
+.bodySvg{width:100%;max-width:180px}
+.muscle{fill:#e2d7c2;stroke:var(--black);stroke-width:1.3;cursor:pointer;transition:fill .5s}
+.muscle.m1{fill:#cbb990}.muscle.m2{fill:#a98f61}.muscle.m3{fill:#6f5d3d}.muscle.m4{fill:var(--black)}
+.cups{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
+.cup{font-size:29px;text-align:center;padding:11px 2px;border-radius:17px;background:var(--cream);border:1px solid var(--line);filter:grayscale(1);opacity:.45}
+.cup.full{filter:none;opacity:1;background:var(--beige);border-color:var(--black)}
+iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:19px;background:#000}
+audio{width:100%;margin:10px 0}
+details{margin-top:10px}
+summary{font-weight:900;padding:14px;background:var(--cream);border:1px solid var(--line);border-radius:17px;cursor:pointer}
+.row{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:13px 0;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+.heat{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.heat div{aspect-ratio:1;border-radius:11px;display:grid;place-items:center;font-size:11px;font-weight:900;background:#eee8dc;border:1px solid var(--line)}
+.heat .h1{background:#d8c7a8}.heat .h2{background:#b7a37e;color:#fff}.heat .h3{background:#4a443b;color:#fff}.heat .h4{background:var(--black);color:var(--beige)}
+.breath{width:168px;height:168px;margin:18px auto;border-radius:50%;display:grid;place-items:center;text-align:center;font-weight:900;background:radial-gradient(circle,var(--beige),var(--beige2));transition:transform 4s ease-in-out}
+.breath.in{transform:scale(1.3)}.breath.out{transform:scale(.84)}
+canvas.chart{width:100%;height:165px;background:var(--white);border-radius:18px;border:1px solid var(--line)}
+.ach{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ach div{padding:15px;border-radius:20px;background:var(--cream);border:1px solid var(--line);text-align:center;filter:grayscale(1);opacity:.5}
+.ach div.unlocked{filter:none;opacity:1;border-color:var(--black);background:var(--beige)}
+.ach .icon{font-size:36px}
+input[type=range]{accent-color:var(--black);padding:0}
+</style>
+</head>
+<body>
+<div class="toast" id="toast">Abgehakt</div>
+<div class="muted" id="date"></div>
+<h1>BOSS MODE</h1>
+<p>
+<span class="badge">Donnerstag Rest Day</span>
+<span class="badge" onclick="motivate(true)">Motivier mich</span>
+<span class="badge" onclick="showPage('profile')">Profil</span>
+<span class="badge" onclick="randomTip()">Tipp</span>
+</p>
+
+<section id="home" class="page active">
+<div class="card dark">
+<div class="avatar" id="avatar">🥚</div>
+<p class="quote" id="motivator"></p>
+<p style="text-align:center;color:#d8c7a8" id="motivatorSub"></p>
+<button class="beige" onclick="motivate(true)">Anderer Spruch</button>
+</div>
+<div class="card">
+<h2>Heute</h2>
+<div class="ring" id="ring" style="--p:0"><div><div><div class="big" id="score">0</div><div class="muted">von 100</div></div></div></div>
+<p id="coach" style="text-align:center;font-weight:900"></p>
+<div class="grid3">
+<div><div class="muted">Streak</div><div class="big">🔥 <span id="streak">0</span></div></div>
+<div><div class="muted">Level</div><div class="big" id="level">1</div></div>
+<div><div class="muted">Woche Ø</div><div class="big" id="weekScore">0</div></div>
+</div>
+<p><b>Heute:</b> <span id="todayType"></span></p>
+<p><b>Challenge:</b> <span id="challengeText"></span></p>
+<div class="bar"><i id="challengeBar"></i></div>
+<div class="grid">
+<button onclick="addWater()">Wasser +250 ml</button>
+<button class="beige" onclick="checkTask('creatine')">Kreatin</button>
+<button class="alt" onclick="showPage('training')">Training</button>
+<button class="alt" onclick="showPage('gym')">Geräte</button>
+</div>
+<h3>Wasser</h3>
+<div class="cups" id="cups"></div>
+<p><b id="waterText"></b></p><div class="bar"><i id="waterBar"></i></div>
+<h3>Protein</h3>
+<div class="grid">
+<button class="alt" onclick="addProtein(25)">+25g</button>
+<button class="alt" onclick="addProtein(40)">+40g</button>
+</div>
+<p><b id="proteinText"></b></p><div class="bar"><i id="proteinBar"></i></div>
+<h3>Schritte und Schlaf</h3>
+<div class="grid">
+<input id="stepsInput" type="number" inputmode="numeric" placeholder="Schritte">
+<button class="alt" onclick="saveSteps()">Schritte speichern</button>
+<input id="sleepInput" type="number" step="0.1" inputmode="decimal" placeholder="Schlaf Stunden">
+<button class="alt" onclick="saveSleep()">Schlaf speichern</button>
+<input id="weightInput" type="number" step="0.1" inputmode="decimal" placeholder="Gewicht kg">
+<button class="alt" onclick="saveWeight()">Gewicht speichern</button>
+</div>
+</div>
+<div class="card"><h2>Checkliste</h2><div id="tasks"></div></div>
+<div class="card"><h2>Letzte 28 Tage</h2><div class="heat" id="heat"></div><p class="muted">Dunkel ist ein starker Tag.</p></div>
+<div class="card"><h2>Tipp des Tages</h2><p class="quote" id="tipText"></p><button class="alt" onclick="randomTip()">Neuer Tipp</button></div>
+</section>
+
+<section id="training" class="page">
+<div class="card">
+<h2>Trainingsplan</h2>
+<select id="split" onchange="renderTraining()"></select>
+<p class="muted" id="splitInfo"></p>
+<select id="workoutSelect" onchange="renderWorkout()"></select>
+<div id="workout"></div>
+<button onclick="finishWorkout()">Training fertig</button>
+<button class="alt" onclick="nextWorkout()">Nächste Einheit</button>
+<button class="beige" onclick="randomFinisher()">Zufalls-Finisher</button>
+<p id="finisher" style="font-weight:900"></p>
+</div>
+<div class="card">
+<h2>Pause</h2>
+<div class="big" id="timer" style="text-align:center;font-size:64px">01:30</div>
+<div class="grid">
+<button onclick="startTimer(45)">45 Sekunden</button>
+<button onclick="startTimer(60)">60 Sekunden</button>
+<button onclick="startTimer(90)">90 Sekunden</button>
+<button onclick="startTimer(180)">3 Minuten</button>
+</div>
+</div>
+<div class="card">
+<h2>Übungen suchen</h2>
+<input id="exSearch" placeholder="Übung oder Muskel suchen" oninput="renderExercises()">
+<div id="exerciseList"></div>
+</div>
+<div class="card">
+<h2>Dehnen</h2>
+<div id="stretchList"></div>
+<button onclick="startStretch()">Routine starten, je 30 Sekunden</button>
+<p id="stretchText" style="font-weight:900"></p>
+</div>
+</section>
+
+<section id="gym" class="page">
+<div class="card">
+<h2>Geräte</h2>
+<p class="muted">12 Kategorien, je 10 Geräte. Antippen zum Hinzufügen.</p>
+<input id="gymSearch" placeholder="Gerät suchen" oninput="renderGym()">
+<div class="scrollRow" id="gymCats"></div>
+<div class="machineGrid" id="gymGrid"></div>
+</div>
+<div class="card dark">
+<h2>Mein Training</h2>
+<div id="customWorkout"></div>
+<button class="beige" onclick="finishCustom()">Training fertig</button>
+<button class="alt" onclick="clearCustom()">Auswahl löschen</button>
+</div>
+</section>
+
+<section id="food" class="page">
+<div class="card">
+<h2>Essen</h2>
+<div class="grid3">
+<div><div class="muted">Kalorien</div><div class="big" id="calGoal">2800</div></div>
+<div><div class="muted">Protein</div><div class="big" id="proGoal">140g</div></div>
+<div><div class="muted">Wasser</div><div class="big" id="waterGoal">2,5L</div></div>
+</div>
+<input id="foodSearch" placeholder="Essen suchen, zum Beispiel Skyr" oninput="renderFoods()">
+<div id="foodList"></div>
+</div>
+<div class="card">
+<h2>Mahlzeiten heute</h2>
+<div id="meals"></div>
+</div>
+<div class="card">
+<h2>Rezepte</h2>
+<div id="recipes"></div>
+<button class="alt" onclick="randomRecipe()">Zufalls-Rezept</button>
+<p id="recipeText" style="font-weight:900"></p>
+</div>
+<div class="card">
+<h2>Einkaufsliste</h2>
+<div id="shopping"></div>
+<input id="newShop" placeholder="Hinzufügen">
+<button onclick="addShop()">Hinzufügen</button>
+</div>
+</section>
+
+<section id="body" class="page">
+<div class="card">
+<h2>Dein Körper</h2>
+<p class="muted">Dunkler bedeutet öfter trainiert oder größer gemessen.</p>
+<div class="bodyWrap">
+<div><h3>Vorne</h3>
+<svg class="bodySvg" viewBox="0 0 200 340">
+<circle cx="100" cy="28" r="22" fill="#e8dcc8" stroke="#11100e"/>
+<path class="muscle" data-muscle="Schultern" d="M45 62 Q100 42 155 62 L145 88 Q100 74 55 88 Z"/>
+<path class="muscle" data-muscle="Brust" d="M58 90 Q100 78 142 90 L136 128 Q100 140 64 128 Z"/>
+<path class="muscle" data-muscle="Bizeps" d="M42 82 Q24 120 34 162 L54 158 Q50 118 58 92 Z"/>
+<path class="muscle" data-muscle="Bizeps" d="M158 82 Q176 120 166 162 L146 158 Q150 118 142 92 Z"/>
+<path class="muscle" data-muscle="Bauch" d="M70 132 L130 132 L126 190 L74 190 Z"/>
+<path class="muscle" data-muscle="Beine" d="M68 194 L96 194 L92 292 L66 292 Z"/>
+<path class="muscle" data-muscle="Beine" d="M104 194 L132 194 L134 292 L108 292 Z"/>
+<path class="muscle" data-muscle="Waden" d="M68 294 L91 294 L89 330 L70 330 Z"/>
+<path class="muscle" data-muscle="Waden" d="M109 294 L132 294 L130 330 L111 330 Z"/>
+</svg></div>
+<div><h3>Hinten</h3>
+<svg class="bodySvg" viewBox="0 0 200 340">
+<circle cx="100" cy="28" r="22" fill="#e8dcc8" stroke="#11100e"/>
+<path class="muscle" data-muscle="Schultern" d="M45 62 Q100 42 155 62 L145 88 Q100 74 55 88 Z"/>
+<path class="muscle" data-muscle="Rücken" d="M58 90 Q100 78 142 90 L132 170 Q100 186 68 170 Z"/>
+<path class="muscle" data-muscle="Trizeps" d="M42 82 Q24 120 34 162 L54 158 Q50 118 58 92 Z"/>
+<path class="muscle" data-muscle="Trizeps" d="M158 82 Q176 120 166 162 L146 158 Q150 118 142 92 Z"/>
+<path class="muscle" data-muscle="Beine" d="M68 186 L96 186 L92 292 L66 292 Z"/>
+<path class="muscle" data-muscle="Beine" d="M104 186 L132 186 L134 292 L108 292 Z"/>
+<path class="muscle" data-muscle="Waden" d="M68 294 L91 294 L89 330 L70 330 Z"/>
+<path class="muscle" data-muscle="Waden" d="M109 294 L132 294 L130 330 L111 330 Z"/>
+</svg></div>
+</div>
+<p id="muscleInfo" style="font-weight:900;text-align:center">Muskel antippen.</p>
+<div id="growthList"></div>
+</div>
+<div class="card">
+<h2>Maße</h2>
+<div class="grid">
+<input data-measure="Brust" type="number" step="0.1" inputmode="decimal" placeholder="Brust cm">
+<input data-measure="Schultern" type="number" step="0.1" inputmode="decimal" placeholder="Schulter cm">
+<input data-measure="Bizeps" type="number" step="0.1" inputmode="decimal" placeholder="Arm cm">
+<input data-measure="Bauch" type="number" step="0.1" inputmode="decimal" placeholder="Taille cm">
+<input data-measure="Beine" type="number" step="0.1" inputmode="decimal" placeholder="Oberschenkel cm">
+<input data-measure="Waden" type="number" step="0.1" inputmode="decimal" placeholder="Wade cm">
+</div>
+<button onclick="saveMeasures()">Maße speichern</button>
+</div>
+<div class="card">
+<h2>Verlauf</h2>
+<h3>Score 14 Tage</h3><canvas class="chart" id="scoreChart" width="700" height="300"></canvas>
+<h3>Gewicht</h3><canvas class="chart" id="weightChart" width="700" height="300"></canvas>
+<button class="alt" onclick="drawCharts()">Neu laden</button>
+</div>
+<div class="card"><h2>Achievements</h2><div class="ach" id="achievements"></div></div>
+</section>
+
+<section id="music" class="page">
+<div class="card">
+<h2>Musik</h2>
+<p class="muted">YouTube braucht Internet. MP3 und Beat gehen offline.</p>
+<input id="ytInput" placeholder="YouTube Link einfügen">
+<button onclick="loadYouTube()">YouTube laden</button>
+<div class="grid">
+<button class="beige" onclick="loadPreset('jfKfPfyJRdk')">LoFi</button>
+<button class="beige" onclick="window.open('https://www.youtube.com/results?search_query=workout+music','_blank')">Workout Musik</button>
+<button class="alt" onclick="window.open('https://music.youtube.com','_blank')">YouTube Music</button>
+<button class="alt" onclick="window.open('https://www.youtube.com/results?search_query=phonk+gym','_blank')">Phonk Gym</button>
+</div>
+<div id="ytBox" style="margin-top:12px"></div>
+</div>
+<div class="card">
+<h2>Offline MP3</h2>
+<input type="file" accept="audio/*" multiple onchange="loadMP3s(event)">
+<audio id="audioPlayer" controls playsinline></audio>
+<div id="playlist"></div>
+<div class="grid"><button class="alt" onclick="playSong(songIndex-1)">Zurück</button><button onclick="playSong(songIndex+1)">Weiter</button></div>
+</div>
+<div class="card dark">
+<h2>Offline Beat</h2>
+<label style="background:#24211d;color:#f7f2e9;border-color:#3a352e"><span>Tempo</span><input type="range" id="bpm" min="80" max="160" value="128" oninput="document.getElementById('bpmText').textContent=this.value"><b id="bpmText">128</b></label>
+<div class="grid3">
+<button class="beige" onclick="startBeat('gym')">Gym</button>
+<button class="beige" onclick="startBeat('chill')">Chill</button>
+<button class="alt" onclick="stopBeat()">Stop</button>
+</div>
+<p id="beatText" style="color:#d8c7a8;text-align:center"></p>
+</div>
+<div class="card">
+<h2>Atmen</h2>
+<div class="breath" id="breath">Bereit?</div>
+<button onclick="startBreath()">1 Minute atmen</button>
+</div>
+<div class="card">
+<h2>Rechner</h2>
+<h3>BMI</h3>
+<div class="grid"><input id="bmiW" type="number" placeholder="Gewicht kg"><input id="bmiH" type="number" placeholder="Größe cm"></div>
+<button class="alt" onclick="calcBMI()">BMI berechnen</button><p id="bmiResult" style="font-weight:900"></p>
+<h3>Maximalkraft 1RM</h3>
+<div class="grid"><input id="rmW" type="number" placeholder="Gewicht kg"><input id="rmR" type="number" placeholder="Wiederholungen"></div>
+<button class="alt" onclick="calcRM()">1RM schätzen</button><p id="rmResult" style="font-weight:900"></p>
+<h3>Scheiben</h3>
+<input id="plateT" type="number" placeholder="Zielgewicht, Stange 20 kg">
+<button class="alt" onclick="calcPlates()">Scheiben pro Seite</button><p id="plateResult" style="font-weight:900"></p>
+</div>
+<div class="card">
+<h2>Tagebuch</h2>
+<textarea id="journal" rows="4" placeholder="Wie war heute? Training, Essen, Stimmung, Arbeit, Familie"></textarea>
+<button onclick="saveJournal()">Speichern</button>
+<p class="muted" id="journalSaved"></p>
+</div>
+</section>
+
+<section id="profile" class="page">
+<div class="card">
+<h2>Profil</h2>
+<p class="muted">Nur das Wichtigste.</p>
+<input id="pName" placeholder="Dein Name">
+<input id="pWeight" type="number" step="0.1" inputmode="decimal" placeholder="Gewicht in kg">
+<select id="pGoal">
+<option value="aufbau">Ziel: Muskeln aufbauen</option>
+<option value="breit">Ziel: Breiter werden, V-Shape</option>
+<option value="stark">Ziel: Stärker werden</option>
+<option value="definieren">Ziel: Definieren</option>
+<option value="gesund">Ziel: Gesund und fit bleiben</option>
+</select>
+<select id="pWeak">
+<option value="Schultern">Schwächster Muskel: Schultern</option>
+<option value="Brust">Schwächster Muskel: Obere Brust</option>
+<option value="Rücken">Schwächster Muskel: Rücken / Lat</option>
+<option value="Bizeps">Schwächster Muskel: Bizeps</option>
+<option value="Trizeps">Schwächster Muskel: Trizeps</option>
+<option value="Beine">Schwächster Muskel: Beine</option>
+<option value="Waden">Schwächster Muskel: Waden</option>
+<option value="Bauch">Schwächster Muskel: Bauch</option>
+</select>
+<select id="pDays">
+<option value="3">Training: 3 mal pro Woche</option>
+<option value="4" selected>Training: 4 mal pro Woche</option>
+<option value="5">Training: 5 mal pro Woche</option>
+</select>
+<button onclick="saveProfile()">Speichern</button>
+<p class="muted" id="profileResult"></p>
+</div>
+<div class="card">
+<h2>Daten</h2>
+<button class="alt" onclick="exportData()">Daten sichern / teilen</button>
+<details>
+<summary>Mehr</summary>
+<textarea id="importBox" rows="4" placeholder="Gesicherte Daten einfügen"></textarea>
+<button class="alt" onclick="importData()">Daten laden</button>
+<button class="alt" onclick="if(confirm('Alles löschen?')){localStorage.clear();location.reload()}">Alles löschen</button>
+</details>
+</div>
+</section>
+
+<nav class="nav">
+<button data-page="home" class="active" onclick="showPage('home')">Home</button>
+<button data-page="training" onclick="showPage('training')">Plan</button>
+<button data-page="gym" onclick="showPage('gym')">Geräte</button>
+<button data-page="food" onclick="showPage('food')">Essen</button>
+<button data-page="body" onclick="showPage('body')">Körper</button>
+<button data-page="music" onclick="showPage('music')">Musik</button>
+</nav>
+
+<script>
+const $=id=>document.getElementById(id);
+const today=new Date().toISOString().slice(0,10);
+let db=JSON.parse(localStorage.getItem('bossClean3')||localStorage.getItem('bossClean2')||'{}');
+db.days=db.days||{};
+db.profile=db.profile||{};
+db.custom=db.custom||[];
+db.measureHistory=db.measureHistory||[];
+db.split=db.split||'upperLower4';
+db.workoutIndex=db.workoutIndex||0;
+db.shopping=db.shopping||['Skyr','Haferflocken','Eier','Hähnchen','Reis','Nudeln','Kartoffeln','Thunfisch','Magerquark','Bananen','Tiefkühlgemüse','Brot','Käse','Milch'];
+db.shopDone=db.shopDone||{};
+db.days[today]=db.days[today]||{tasks:{},water:0,protein:0,steps:0,sleep:'',weight:'',sets:{},muscles:{},meals:{},journal:''};
+let day=db.days[today];
+day.sets=day.sets||{};
+day.muscles=day.muscles||{};
+day.meals=day.meals||{};
+function save(){localStorage.setItem('bossClean3',JSON.stringify(db))}
+function toast(m){
+let t=$('toast');
+t.textContent=m;
+t.classList.add('show');
+clearTimeout(t._x);
+t._x=setTimeout(()=>t.classList.remove('show'),1700);
+}
+function showPage(id){
+document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+$(id).classList.add('active');
+document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));
+window.scrollTo({top:0,behavior:'smooth'});
+if(id==='body')setTimeout(drawCharts,80);
+if(navigator.vibrate)navigator.vibrate(10);
+}
+let touchX=null;
+document.addEventListener('touchstart',e=>touchX=e.touches[0].clientX,{passive:true});
+document.addEventListener('touchend',e=>{
+if(touchX===null)return;
+let dx=e.changedTouches[0].clientX-touchX;
+let pages=['home','training','gym','food','body','music'];
+let cur=pages.findIndex(p=>$(p).classList.contains('active'));
+if(Math.abs(dx)>90&&cur>=0){
+if(dx<0&&cur<pages.length-1)showPage(pages[cur+1]);
+if(dx>0&&cur>0)showPage(pages[cur-1]);
+}
+touchX=null;
+},{passive:true});
+let audioCtx=null;
+function beep(f=760,d=.09,type='sine'){
+try{
+audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
+if(audioCtx.state==='suspended')audioCtx.resume();
+let o=audioCtx.createOscillator(),g=audioCtx.createGain();
+o.type=type;
+o.frequency.value=f;
+g.gain.setValueAtTime(.1,audioCtx.currentTime);
+g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+d);
+o.connect(g);g.connect(audioCtx.destination);
+o.start();o.stop(audioCtx.currentTime+d);
+}catch(e){}
+}
+function confetti(n=90){
+for(let i=0;i<n;i++){
+let c=document.createElement('div');
+c.className='confetti';
+c.style.left=Math.random()*100+'vw';
+c.style.background=['#11100e','#e8dcc8','#d3bf9d','#fff','#8b857c'][i%5];
+c.style.animationDelay=Math.random()*.6+'s';
+document.body.appendChild(c);
+setTimeout(()=>c.remove(),3800);
+}
+if(navigator.vibrate)navigator.vibrate([80,40,160]);
+}
+const tips=[
+'Protein über den Tag verteilen, nicht alles abends.',
+'Seitheben leicht und sauber schlägt schwer und geschwungen.',
+'Schlaf ist das billigste Supplement.',
+'Letzter Satz darf hart sein, Technik bleibt sauber.',
+'Wasser vor dem Training trinken, nicht erst danach.',
+'Obere Brust zuerst trainieren, solange du frisch bist.',
+'Lat spüren: Ellbogen runter ziehen, nicht Hände.',
+'Waden oben eine Sekunde halten.',
+'Kreatin jeden Tag, auch am Rest Day.',
+'Ein Kilo mehr oder eine Wiederholung mehr zählt.',
+'Handy im Gym nur für Musik und Timer.',
+'Tasche am Abend packen spart morgens Stress.',
+'Schritte sind unterschätzt. 8000 am Tag wirken.',
+'Nicht jede Einheit muss Rekord sein.',
+'Rücken gerade, Brust raus, Blick nach vorne.',
+'Nach dem Training essen, nicht stundenlang warten.',
+'Dehnen kurz ist besser als gar nicht.',
+'Vergleiche dich mit dir von vor 3 Monaten.',
+'Rest Day heißt wachsen, nicht faul sein.',
+'Kleine Punkte jeden Tag schlagen große Vorsätze.'
+];
+function randomTip(){
+$('tipText').textContent=tips[Math.floor(Math.random()*tips.length)];
+beep(820,.07,'triangle');
+}
+function motivate(manual){
+let name=db.profile.name||'Bruder';
+let goal=db.profile.goal||'aufbau';
+let weak=db.profile.weak||'Schultern';
+let score=scoreOf(day);
+let goalLines={
+aufbau:[
+`${name}, Muskeln wachsen nicht im Training. Sie wachsen danach, wenn du isst und schläfst.`,
+`Heute ein Satz mehr als letztes Mal. Genau so wird man größer, ${name}.`,
+`${name}, du brauchst keinen perfekten Tag. Du brauchst viele gute Tage hintereinander.`,
+`${name}, Aufbau ist langweilig von außen und brutal effektiv von innen.`
+],
+breit:[
+`${name}, breite Schultern und ein breiter Rücken verändern alles.`,
+`Seitheben und Latzug sind deine besten Freunde, ${name}.`,
+`${name}, V-Shape kommt von hundert Einheiten, die keiner gesehen hat.`,
+`${name}, schmale Taille, breite Schultern. Das ist der ganze Trick.`
+],
+stark:[
+`${name}, Kraft ist ehrlich. Entweder das Gewicht geht hoch oder nicht.`,
+`Schwer, sauber, kontrolliert. Kein Ego, ${name}.`,
+`${name}, ein Kilo mehr oder eine Wiederholung mehr. Beides zählt.`
+],
+definieren:[
+`${name}, Definieren heißt nicht hungern. Protein hoch und Geduld.`,
+`Heute entscheidet nicht die Waage, ${name}. Heute entscheidet Dranbleiben.`,
+`${name}, Schritte, Protein, Schlaf. Der Rest ist Lärm.`
+],
+gesund:[
+`${name}, gesund bleiben ist das Ziel, das alles andere möglich macht.`,
+`Bewegen, schlafen, gut essen. Klingt einfach, ${name}, ist die Wahrheit.`,
+`${name}, dein Körper trägt dich jeden Tag. Gib ihm heute etwas zurück.`
+]
+};
+let weakLines={
+Schultern:`Seitliche Schulter nicht vergessen, ${name}. Die macht dich optisch doppelt so breit.`,
+Brust:`Obere Brust zuerst, solange du frisch bist, ${name}.`,
+Rücken:`Lat spüren statt nur ziehen, ${name}. Ellbogen runter.`,
+Bizeps:`Bizeps wächst von sauberen Wiederholungen, ${name}, nicht vom Schwingen.`,
+Trizeps:`Arme wirken groß durch den Trizeps, ${name}.`,
+Beine:`Beine auslassen ist keine Option, ${name}.`,
+Waden:`Waden brauchen Geduld, ${name}. Oben kurz halten.`,
+Bauch:`Bauch kommt von Training plus Essen, ${name}. Beides.`
+};
+let pool=[...(goalLines[goal]||goalLines.aufbau),weakLines[weak]||weakLines.Schultern];
+if(score>=70)pool.push(`${name}, die 70 sind drin. Mach aus einem guten Tag einen starken.`);
+else if(score>=40)pool.push(`${name}, noch ${70-score} Punkte und der Tag gehört dir.`);
+else pool.push(`${name}, fang klein an: Wasser, Kreatin, Protein.`);
+if(new Date().getDay()===4)pool.push(`${name}, heute Rest Day. Erholen ist Teil vom Plan.`);
+$('motivator').textContent=pool[Math.floor(Math.random()*pool.length)];
+$('motivatorSub').textContent=score>=70?'Tagesziel erreicht.':'Tagesziel: 70 Punkte.';
+if(manual){beep(840,.09,'triangle');toast('Für dich, '+name)}
+}
+const tasks=[
+['training','Training oder Rest Day eingehalten',20],
+['proteinTask','Protein-Ziel erreicht',15],
+['calories','Genug gegessen',10],
+['steps','Schritte / Bewegung',10],
+['sleepTask','Genug geschlafen',10],
+['work','Arbeit / Schule erledigt',10],
+['waterTask','Wasser-Ziel erreicht',5],
+['creatine','Kreatin genommen',5],
+['family','Familie: Zeit oder Nachricht',5],
+['prepare','Tasche und Kleidung für morgen bereit',5],
+['care','Dusche, Zähne, Pflege',5]
+];
+function scoreOf(d){return tasks.reduce((s,t)=>s+(d&&d.tasks&&d.tasks[t[0]]?t[2]:0),0)}
+function renderTasks(){
+$('tasks').innerHTML=tasks.map(t=>`<label><input type="checkbox" ${day.tasks[t[0]]?'checked':''} onchange="toggleTask('${t[0]}',this.checked)"><span>${t[1]}</span><b style="margin-left:auto">+${t[2]}</b></label>`).join('');
+updateScore();
+}
+function toggleTask(id,val){
+day.tasks[id]=val;save();updateScore();
+if(val){toast('Abgehakt');beep(900,.08,'triangle');if(navigator.vibrate)navigator.vibrate(25)}
+}
+function checkTask(id){day.tasks[id]=true;save();renderTasks();toast('Kreatin drin')}
+let shown=0;
+function updateScore(){
+let s=scoreOf(day),start=shown,t0=performance.now();
+(function step(t){
+let p=Math.min(1,(t-t0)/750),e=1-Math.pow(1-p,4),v=Math.round(start+(s-start)*e);
+$('score').textContent=v;
+$('ring').style.setProperty('--p',v);
+if(p<1)requestAnimationFrame(step);else shown=s;
+})(t0);
+let total=Object.values(db.days).reduce((a,d)=>a+scoreOf(d),0);
+let lvl=Math.floor(total/500)+1;
+$('level').textContent=lvl;
+let avatars=['🥚','🐣','🐥','💪','🦍','🦁','🐉','👑'];
+$('avatar').textContent=avatars[Math.min(7,Math.floor((lvl-1)/2))];
+let streak=0;
+for(let i=0;i<365;i++){
+let d=new Date();d.setDate(d.getDate()-i);
+let k=d.toISOString().slice(0,10);
+if(db.days[k]&&scoreOf(db.days[k])>=70)streak++;else if(i>0)break;
+}
+$('streak').textContent=streak;
+let a=[];
+for(let i=0;i<7;i++){
+let d=new Date();d.setDate(d.getDate()-i);
+let k=d.toISOString().slice(0,10);
+if(db.days[k])a.push(scoreOf(db.days[k]));
+}
+$('weekScore').textContent=a.length?Math.round(a.reduce((x,y)=>x+y,0)/a.length):0;
+let good=a.filter(x=>x>=70).length;
+$('challengeText').textContent=good+' von 5 Tagen über 70 Punkte diese Woche';
+$('challengeBar').style.width=Math.min(100,good/5*100)+'%';
+$('coach').textContent=s>=100?'Perfekter Tag.':s>=70?'Ziel erreicht. Genau so.':s>=45?'Gut unterwegs. Protein und Schlaf holen.':'Klein anfangen: Wasser, Kreatin, Protein.';
+if(s>=70&&!day.celebrated){day.celebrated=true;save();confetti(90);toast('70 Punkte erreicht')}
+renderHeat();
+renderAchievements();
+renderBody();
+}
+function renderHeat(){
+let html='';
+for(let i=27;i>=0;i--){
+let d=new Date();d.setDate(d.getDate()-i);
+let k=d.toISOString().slice(0,10);
+let s=db.days[k]?scoreOf(db.days[k]):0;
+let cls=s>=90?'h4':s>=70?'h3':s>=50?'h2':s>0?'h1':'';
+html+=`<div class="${cls}">${d.getDate()}</div>`;
+}
+$('heat').innerHTML=html;
+}
+function goals(){
+let w=parseFloat(db.profile.weight)||70;
+let goal=db.profile.goal||'aufbau';
+return{
+water:Math.round(w*35/250)*250,
+protein:Math.round(w*2),
+cal:Math.round(w*(goal==='definieren'?33:42))
+};
+}
+function renderNumbers(){
+let g=goals();
+$('calGoal').textContent=g.cal;
+$('proGoal').textContent=g.protein+'g';
+$('waterGoal').textContent=(g.water/1000).toString().replace('.',',')+'L';
+$('waterText').textContent=day.water+' / '+g.water+' ml';
+$('waterBar').style.width=Math.min(100,day.water/g.water*100)+'%';
+$('proteinText').textContent=day.protein+' / '+g.protein+'g';
+$('proteinBar').style.width=Math.min(100,day.protein/g.protein*100)+'%';
+let cups=Math.ceil(g.water/250),full=Math.floor(day.water/250);
+$('cups').innerHTML=Array.from({length:cups},(_,i)=>`<div class="cup ${i<full?'full':''}" onclick="setWater(${(i+1)*250})">🥤</div>`).join('');
+if(day.water>=g.water)day.tasks.waterTask=true;
+if(day.protein>=g.protein)day.tasks.proteinTask=true;
+save();renderTasks();
+}
+function setWater(v){day.water=v;save();renderNumbers();toast(v+' ml Wasser')}
+function addWater(){day.water+=250;save();renderNumbers();toast('Wasser +250 ml')}
+function addProtein(v){day.protein+=v;save();renderNumbers();toast('Protein +'+v+'g')}
+function saveSteps(){
+day.steps=parseInt($('stepsInput').value)||0;
+if(day.steps>=8000)day.tasks.steps=true;
+save();renderTasks();toast(day.steps+' Schritte');
+}
+function saveSleep(){
+day.sleep=$('sleepInput').value;
+if(parseFloat(day.sleep)>=7.5)day.tasks.sleepTask=true;
+save();renderTasks();toast('Schlaf gespeichert');
+}
+function saveWeight(){
+day.weight=$('weightInput').value;
+save();toast('Gewicht gespeichert');drawCharts();
+}
+function ex(name,muscle,sets,reps){return{name,muscle,sets,reps}}
+const splits={
+upperLower4:{label:'4 Tage Upper Lower Push Pull',info:'Beste Balance für Breite, Schultern und Arme.',days:[
+['Upper',[ex('Schrägbank Kurzhantel','Brust',4,'6-10'),ex('Latzug weit','Rücken',4,'8-12'),ex('Rudern Maschine','Rücken',3,'8-12'),ex('Seitheben','Schultern',4,'12-20'),ex('Hammer Curls','Bizeps',3,'10-12'),ex('Trizeps Pushdowns','Trizeps',3,'10-15')]],
+['Lower',[ex('Beinpresse','Beine',4,'8-12'),ex('Rumänisches Kreuzheben','Beine',3,'8-10'),ex('Beinstrecker','Beine',3,'12-15'),ex('Beinbeuger','Beine',3,'12-15'),ex('Waden stehend','Waden',4,'12-20'),ex('Kabel Crunch','Bauch',3,'12-15')]],
+['Push',[ex('Schrägbank Maschine','Brust',3,'10-12'),ex('Butterfly','Brust',3,'12-15'),ex('Schulterpresse','Schultern',3,'10-12'),ex('Seitheben Kabel','Schultern',5,'15-20'),ex('Face Pulls','Schultern',3,'15-20'),ex('Overhead Extension','Trizeps',3,'12-15')]],
+['Pull',[ex('Latzug eng','Rücken',4,'10-12'),ex('Kabelrudern','Rücken',3,'10-12'),ex('Überzüge Kabel','Rücken',3,'12-15'),ex('Reverse Butterfly','Schultern',3,'15-20'),ex('Preacher Curls','Bizeps',3,'10-12'),ex('Hammer Curls','Bizeps',2,'10-12')]]
+]},
+ppl3:{label:'3 Tage Push Pull Beine',info:'Klassisch und einfach.',days:[
+['Push',[ex('Schrägbank Maschine','Brust',4,'6-10'),ex('Brustpresse','Brust',3,'8-12'),ex('Butterfly','Brust',3,'12-15'),ex('Schulterpresse','Schultern',3,'8-10'),ex('Seitheben Kabel','Schultern',4,'12-20'),ex('Trizeps Pushdowns','Trizeps',3,'10-15')]],
+['Pull',[ex('Latzug weit','Rücken',4,'8-12'),ex('Rudern Maschine','Rücken',4,'8-12'),ex('Face Pulls','Schultern',3,'15-20'),ex('Hammer Curls','Bizeps',3,'10-12'),ex('Incline Curls','Bizeps',3,'10-15'),ex('Kabel Crunch','Bauch',3,'12-15')]],
+['Beine + Arme',[ex('Beinpresse','Beine',4,'8-12'),ex('Rumänisches Kreuzheben','Beine',3,'8-10'),ex('Beinstrecker','Beine',3,'12-15'),ex('Waden stehend','Waden',4,'12-20'),ex('SZ Curls','Bizeps',3,'8-12'),ex('Trizeps Pushdowns','Trizeps',3,'10-15')]]
+]},
+ppl5:{label:'5 Tage Push Pull Beine Upper Pump',info:'Für Wochen mit viel Zeit. Donnerstag bleibt Rest.',days:[
+['Push',[ex('Brustpresse','Brust',4,'8-12'),ex('Schrägbank Maschine','Brust',3,'10-12'),ex('Seitheben','Schultern',5,'12-20'),ex('Trizeps Pushdowns','Trizeps',3,'10-15')]],
+['Pull',[ex('Latzug weit','Rücken',4,'8-12'),ex('Rudern Maschine','Rücken',3,'8-12'),ex('Face Pulls','Schultern',3,'15-20'),ex('Hammer Curls','Bizeps',3,'10-12')]],
+['Beine',[ex('Beinpresse','Beine',4,'8-12'),ex('Beinstrecker','Beine',3,'12-15'),ex('Beinbeuger','Beine',3,'12-15'),ex('Waden stehend','Waden',4,'12-20')]],
+['Upper',[ex('Schrägbank Kurzhantel','Brust',3,'8-10'),ex('Latzug eng','Rücken',3,'10-12'),ex('Seitheben Kabel','Schultern',4,'15-20'),ex('Preacher Curls','Bizeps',3,'10-12')]],
+['Arme + Schultern',[ex('Seitheben Maschine','Schultern',4,'15-20'),ex('SZ Curls','Bizeps',3,'10-12'),ex('Trizeps Pushdowns','Trizeps',3,'12-15'),ex('Kabel Crunch','Bauch',3,'12-15')]]
+]},
+full3:{label:'3 Tage Ganzkörper',info:'Alles in einer Einheit.',days:[
+['Ganzkörper A',[ex('Beinpresse','Beine',3,'8-12'),ex('Brustpresse','Brust',3,'8-12'),ex('Latzug weit','Rücken',3,'8-12'),ex('Seitheben','Schultern',3,'12-20'),ex('Hammer Curls','Bizeps',2,'10-12')]],
+['Ganzkörper B',[ex('Rumänisches Kreuzheben','Beine',3,'8-10'),ex('Schrägbank Maschine','Brust',3,'10-12'),ex('Rudern Maschine','Rücken',3,'10-12'),ex('Trizeps Pushdowns','Trizeps',2,'12-15'),ex('Waden stehend','Waden',3,'12-20')]],
+['Ganzkörper C',[ex('Beinpresse','Beine',3,'10-12'),ex('Butterfly','Brust',3,'12-15'),ex('Latzug eng','Rücken',3,'10-12'),ex('Face Pulls','Schultern',3,'15-20'),ex('Kabel Crunch','Bauch',3,'12-15')]]
+]},
+arnold:{label:'Arnold Split',info:'Brust Rücken, Schultern Arme, Beine.',days:[
+['Brust + Rücken',[ex('Schrägbank Maschine','Brust',4,'8-12'),ex('Latzug weit','Rücken',4,'8-12'),ex('Butterfly','Brust',3,'12-15'),ex('Rudern Maschine','Rücken',3,'10-12')]],
+['Schultern + Arme',[ex('Schulterpresse','Schultern',4,'8-10'),ex('Seitheben','Schultern',5,'12-20'),ex('SZ Curls','Bizeps',3,'8-12'),ex('Trizeps Pushdowns','Trizeps',3,'10-15'),ex('Hammer Curls','Bizeps',3,'10-12')]],
+['Beine',[ex('Beinpresse','Beine',4,'8-12'),ex('Beinstrecker','Beine',3,'12-15'),ex('Beinbeuger','Beine',3,'12-15'),ex('Waden stehend','Waden',5,'12-20')]]
+]},
+bro5:{label:'Bro Split 5 Tage',info:'Jeder Muskel einmal richtig.',days:[
+['Brust',[ex('Schrägbank Maschine','Brust',4,'8-12'),ex('Brustpresse','Brust',3,'8-12'),ex('Butterfly','Brust',4,'12-15'),ex('Kabel Flys','Brust',3,'12-15')]],
+['Rücken',[ex('Latzug weit','Rücken',4,'8-12'),ex('Rudern Maschine','Rücken',4,'8-12'),ex('Latzug eng','Rücken',3,'10-12'),ex('Überzüge Kabel','Rücken',3,'12-15')]],
+['Schultern',[ex('Schulterpresse','Schultern',4,'8-10'),ex('Seitheben','Schultern',5,'12-20'),ex('Reverse Butterfly','Schultern',3,'15-20'),ex('Face Pulls','Schultern',3,'15-20')]],
+['Arme',[ex('SZ Curls','Bizeps',4,'8-12'),ex('Trizeps Pushdowns','Trizeps',4,'10-15'),ex('Hammer Curls','Bizeps',3,'10-12'),ex('Overhead Extension','Trizeps',3,'12-15')]],
+['Beine',[ex('Beinpresse','Beine',4,'8-12'),ex('Beinstrecker','Beine',3,'12-15'),ex('Beinbeuger','Beine',3,'12-15'),ex('Waden stehend','Waden',5,'12-20')]]
+]},
+weak4:{label:'Schwachstellen Split',info:'Extra Seitheben, obere Brust, Lat, Bizeps, Waden.',days:[
+['Obere Brust + Seitheben',[ex('Schrägbank Maschine','Brust',4,'8-12'),ex('Seitheben Kabel','Schultern',5,'15-20'),ex('Butterfly','Brust',3,'12-15'),ex('Trizeps Pushdowns','Trizeps',3,'10-15')]],
+['Lat + Bizeps',[ex('Latzug weit','Rücken',4,'8-12'),ex('Latzug einarmig','Rücken',3,'10-12'),ex('Preacher Curls','Bizeps',4,'10-12'),ex('Hammer Curls','Bizeps',3,'10-12')]],
+['Beine + Waden',[ex('Beinpresse','Beine',4,'8-12'),ex('Beinstrecker','Beine',3,'12-15'),ex('Waden stehend','Waden',5,'12-20'),ex('Kabel Crunch','Bauch',3,'12-15')]],
+['V-Shape Pump',[ex('Seitheben Maschine','Schultern',5,'15-20'),ex('Face Pulls','Schultern',3,'15-20'),ex('Überzüge Kabel','Rücken',3,'12-15'),ex('Incline Curls','Bizeps',3,'10-15')]]
+]},
+home3:{label:'Zuhause Split',info:'Kurzhanteln und Körpergewicht.',days:[
+['Zuhause Push',[ex('Liegestütze','Brust',4,'max'),ex('Kurzhantel Schulterdrücken','Schultern',3,'10-12'),ex('Seitheben Kurzhantel','Schultern',4,'12-20'),ex('Dips Stuhl','Trizeps',3,'12-15')]],
+['Zuhause Pull',[ex('Kurzhantel Rudern','Rücken',4,'10-12'),ex('Hammer Curls','Bizeps',3,'10-12'),ex('Kurzhantel Curls','Bizeps',3,'10-15'),ex('Plank','Bauch',3,'45 Sek')]],
+['Zuhause Beine',[ex('Kniebeugen','Beine',4,'15-20'),ex('Ausfallschritte','Beine',3,'10 pro Seite'),ex('Hip Thrust Boden','Beine',3,'15'),ex('Waden stehend','Waden',4,'20')]]
+]}
+};
+function renderTraining(){
+$('split').innerHTML=Object.keys(splits).map(k=>`<option value="${k}">${splits[k].label}</option>`).join('');
+$('split').value=db.split in splits?db.split:'upperLower4';
+db.split=$('split').value;save();
+$('splitInfo').textContent=splits[db.split].info;
+let p=splits[db.split].days;
+$('workoutSelect').innerHTML=p.map((w,i)=>`<option value="${i}">${w[0]}</option>`).join('');
+$('workoutSelect').value=db.workoutIndex%p.length;
+renderWorkout();
+}
+function renderWorkout(){
+let w=splits[db.split].days[parseInt($('workoutSelect').value)||0];
+let thu=new Date().getDay()===4;
+$('workout').innerHTML=(thu?'<p style="font-weight:900">Heute Donnerstag: Rest Day.</p>':'')+
+`<h3>${w[0]}</h3><p class="muted">Satz abhaken startet den Timer.</p>`+
+w[1].map((e,ei)=>`<div class="ex"><b>${ei+1}. ${e.name}</b><br><span class="muted">${e.sets} Sätze x ${e.reps} · ${e.muscle}</span>
+${Array.from({length:e.sets},(_,si)=>`<div class="sets"><input type="checkbox" onchange="if(this.checked){startTimer(90);markMuscle('${e.muscle}');toast('Satz fertig')}"><input type="number" inputmode="decimal" placeholder="kg" value="${day.sets[w[0]+e.name+si+'kg']||''}" onchange="day.sets['${w[0]+e.name+si}kg']=this.value;save()"><input type="number" inputmode="numeric" placeholder="Wdh" value="${day.sets[w[0]+e.name+si+'wdh']||''}" onchange="day.sets['${w[0]+e.name+si}wdh']=this.value;save()"></div>`).join('')}
+</div>`).join('');
+}
+function markMuscle(m){day.muscles[m]=(day.muscles[m]||0)+1;save();renderBody()}
+function finishWorkout(){
+let w=splits[db.split].days[parseInt($('workoutSelect').value)||0];
+w[1].forEach(e=>day.muscles[e.muscle]=(day.muscles[e.muscle]||0)+1);
+day.tasks.training=true;
+db.workoutIndex=(parseInt($('workoutSelect').value)+1)%splits[db.split].days.length;
+save();renderTasks();renderTraining();confetti(130);toast('Training fertig');motivate(false);
+}
+function nextWorkout(){
+$('workoutSelect').value=(parseInt($('workoutSelect').value)+1)%splits[db.split].days.length;
+renderWorkout();
+}
+const finishers=[
+'3x 15 Seitheben langsam',
+'2x 20 Waden, oben halten',
+'3x 12 Kabel Crunch',
+'100 Liegestütze gesamt',
+'3x 15 Face Pulls',
+'2 Minuten Plank gesamt',
+'Bizeps plus Trizeps Superset 3 Runden',
+'3x 20 Beinstrecker leicht',
+'5 Minuten Laufband Steigung',
+'3x 15 Reverse Butterfly'
+];
+function randomFinisher(){
+$('finisher').textContent='Finisher: '+finishers[Math.floor(Math.random()*finishers.length)];
+beep(880,.09,'triangle');
+}
+let timerInt;
+function startTimer(sec){
+clearInterval(timerInt);
+let left=sec;
+function draw(){
+$('timer').textContent=String(Math.floor(left/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0');
+if(left<=3&&left>0)beep(990,.07);
+}
+draw();
+timerInt=setInterval(()=>{
+left--;draw();
+if(left<=0){
+clearInterval(timerInt);
+$('timer').textContent='LOS';
+toast('Pause vorbei');
+beep(1046,.18,'triangle');
+if(navigator.vibrate)navigator.vibrate([200,90,200]);
+}
+},1000);
+}
+const exerciseDB=[
+['Bankdrücken','Brust','Schwer, 6 bis 10 Wiederholungen'],
+['Schrägbank Kurzhantel','Brust','Obere Brust, kontrolliert'],
+['Schrägbank Maschine','Brust','Sicher schwer trainieren'],
+['Brustpresse','Brust','Volle Bewegung'],
+['Butterfly','Brust','Dehnung spüren'],
+['Kabel Flys tief','Brust','Obere Brust'],
+['Kabel Flys hoch','Brust','Untere Brust'],
+['Dips','Brust','Leicht vorgelehnt'],
+['Liegestütze','Brust','Körper gerade'],
+['Latzug weit','Rücken','Lat Breite'],
+['Latzug eng','Rücken','Lat und Bizeps'],
+['Latzug einarmig','Rücken','Lat isolieren'],
+['Klimmzüge','Rücken','Königsübung'],
+['Rudern Maschine','Rücken','Brust ans Polster'],
+['Kabelrudern eng','Rücken','Ellbogen eng'],
+['Kabelrudern weit','Rücken','Obere Rücken'],
+['T-Bar Rudern','Rücken','Schwer rudern'],
+['Überzüge Kabel','Rücken','Lat isolieren'],
+['Face Pulls','Schultern','Haltung und hintere Schulter'],
+['Reverse Butterfly','Schultern','Hintere Schulter'],
+['Schulterpresse','Schultern','Schwer drücken'],
+['Kurzhantel Schulterdrücken','Schultern','Frei drücken'],
+['Seitheben Kurzhantel','Schultern','Seitliche Schulter'],
+['Seitheben Kabel','Schultern','Konstante Spannung'],
+['Seitheben Maschine','Schultern','Sauber isolieren'],
+['Frontheben','Schultern','Vordere Schulter'],
+['Shrugs','Schultern','Nacken'],
+['SZ Curls','Bizeps','Schwer curlen'],
+['Kurzhantel Curls','Bizeps','Hand drehen'],
+['Hammer Curls','Bizeps','Brachialis und Unterarm'],
+['Preacher Curls','Bizeps','Kein Schwung'],
+['Incline Curls','Bizeps','Dehnung'],
+['Kabel Curls','Bizeps','Spannung halten'],
+['Konzentrations Curls','Bizeps','Peak'],
+['Trizeps Pushdowns','Trizeps','Ellbogen fix'],
+['Overhead Extension','Trizeps','Langer Kopf Dehnung'],
+['Skull Crusher','Trizeps','Kontrolliert runter'],
+['Enges Bankdrücken','Trizeps','Schwer drücken'],
+['Kickbacks','Trizeps','Oben halten'],
+['Beinpresse','Beine','Füße mittig'],
+['Hack Squat','Beine','Quadrizeps'],
+['Kniebeugen','Beine','Tief und sauber'],
+['Beinstrecker','Beine','Oben halten'],
+['Beinbeuger liegend','Beine','Hintere Oberschenkel'],
+['Beinbeuger sitzend','Beine','Dehnung'],
+['Rumänisches Kreuzheben','Beine','Hüfte zurück'],
+['Ausfallschritte','Beine','Pro Seite'],
+['Bulgarian Split Squats','Beine','Brutal effektiv'],
+['Hip Thrust','Beine','Po oben anspannen'],
+['Waden stehend','Waden','Volle Dehnung'],
+['Waden sitzend','Waden','Soleus'],
+['Kabel Crunch','Bauch','Rund einrollen'],
+['Beinheben','Bauch','Nicht schwingen'],
+['Hanging Leg Raises','Bauch','Kontrolliert'],
+['Plank','Bauch','Körper gerade'],
+['Ab Wheel','Bauch','Langsam raus'],
+['Russian Twist','Bauch','Seitlicher Bauch'],
+['Laufband Steigung','Gesundheit','12 Steigung, Tempo 5'],
+['Fahrrad','Gesundheit','Locker treten'],
+['Rudergerät','Gesundheit','Ganzkörper Cardio'],
+['Spaziergang','Gesundheit','Schritte sammeln'],
+['Seilspringen','Gesundheit','Waden und Kondition']
+];
+function renderExercises(){
+let q=($('exSearch').value||'').toLowerCase();
+let list=exerciseDB.filter(e=>e.join(' ').toLowerCase().includes(q)).slice(0,25);
+$('exerciseList').innerHTML=list.map(e=>`<div class="row"><div><b>${e[0]}</b><br><span class="muted">${e[2]}</span></div><span class="pill">${e[1]}</span></div>`).join('')||'<p class="muted">Nichts gefunden.</p>';
+}
+const stretchNames=[
+'Brust an der Wand dehnen',
+'Lat am Rack dehnen',
+'Schulter quer vor der Brust',
+'Trizeps über Kopf',
+'Beinbeuger stehend',
+'Quadrizeps stehend',
+'Waden an der Wand',
+'Hüftbeuger Ausfallschritt',
+'Po Dehnung liegend',
+'Nacken langsam kreisen'
+];
+function renderStretch(){
+$('stretchList').innerHTML=stretchNames.map(s=>`<label><input type="checkbox"><span>${s} · 30 Sekunden</span></label>`).join('');
+}
+function startStretch(){
+let i=0;
+$('stretchText').textContent='Start: '+stretchNames[0];
+beep(880,.12,'triangle');
+let int=setInterval(()=>{
+i++;
+if(i>=stretchNames.length){
+clearInterval(int);
+$('stretchText').textContent='Fertig. Gut gemacht.';
+confetti(50);
+}else{
+$('stretchText').textContent='Jetzt: '+stretchNames[i];
+beep(880,.12,'triangle');
+if(navigator.vibrate)navigator.vibrate(70);
+}
+},30000);
+toast('Dehnen läuft');
+}
+const gymData={
+'Brust':['🏋️','Brustpresse Maschine','Schrägbank Maschine','Butterfly / Pec Deck','Kabelzug Flys','Multipresse Bankdrücken','Flachbank Langhantel','Schrägbank Kurzhantel','Dips Maschine','Chest Press Plate Loaded','Kabelzug tief Flys'],
+'Rücken':['🧲','Latzug weit','Latzug eng','Rudern Maschine','Kabelrudern eng','Kabelrudern weit','T-Bar Rudern','Klimmzug Maschine','Überzüge Kabel','Rückenstrecker Maschine','Plate Loaded Row'],
+'Schultern':['🏔️','Schulterpresse Maschine','Seitheben Maschine','Reverse Butterfly','Multipresse Schulterdrücken','Kurzhantel Schulterdrücken','Seitheben Kabel','Face Pulls Kabel','Frontheben Kabel','Shrugs Maschine','Hintere Schulter Kabel'],
+'Bizeps':['💪','Preacher Curl Maschine','Kabel Curls gerade Stange','SZ Stange Curls','Kurzhantel Curls','Hammer Curls','Incline Curls Bank','Konzentrations Curls','Kabel Curls Seil','Spider Curls Bank','Bizeps Maschine'],
+'Trizeps':['⬇️','Trizeps Pushdown Stange','Trizeps Pushdown Seil','Overhead Extension Kabel','Dips Maschine Trizeps','Skull Crusher SZ','Enges Bankdrücken','Kickbacks Kabel','Trizeps Maschine','Einarmig Pushdown Kabel','French Press Kurzhantel'],
+'Beine vorne':['🦵','Beinpresse 45 Grad','Hack Squat Maschine','Beinstrecker Maschine','Multipresse Kniebeugen','Pendulum Squat','Belt Squat Maschine','Ausfallschritte Kurzhantel','Bulgarian Split Squat Bank','Sissy Squat Maschine','Adduktoren Maschine'],
+'Beine hinten + Po':['🍑','Beinbeuger liegend','Beinbeuger sitzend','Hip Thrust Maschine','Glute Kickback Maschine','Abduktoren Maschine','Rumänisches Kreuzheben','Good Morning Multipresse','Hyperextension Bank','Cable Pull Through','Glute Ham Raise'],
+'Waden':['🦶','Waden stehend Maschine','Waden sitzend Maschine','Waden Beinpresse','Donkey Calf Raise','Einbeinig Waden Stufe','Multipresse Waden','Waden Kabel','Tibialis Raise','Waden Hack Squat','Seilspringen'],
+'Bauch':['🧱','Kabel Crunch','Crunch Maschine','Beinheben Stuhl','Hanging Leg Raises','Ab Wheel','Plank Matte','Russian Twist','Rotations Maschine','Sit Up Bank','Dead Bug Matte'],
+'Unterarme + Griff':['✊','Handgelenk Curls','Reverse Curls SZ','Farmer Walk Kurzhantel','Griff Trainer','Dead Hang Stange','Plate Pinch','Wrist Roller','Hammer Curls Griff','Towel Klimmzüge','Fat Gripz Hantel'],
+'Cardio':['🚶','Laufband','Fahrrad Ergometer','Rudergerät','Stairmaster','Crosstrainer','Assault Bike','Skierg','Stepper','Spinning Bike','Seilspringen Cardio'],
+'Frei + Kabel':['🔗','Kabelzug Turm','Multipresse / Smith','Langhantel Rack','Kurzhantel Bereich','SZ Stange','Kettlebell Bereich','Medizinball','Widerstandsbänder','Landmine Station','Battle Ropes']
+};
+const muscleOf={'Brust':'Brust','Rücken':'Rücken','Schultern':'Schultern','Bizeps':'Bizeps','Trizeps':'Trizeps','Beine vorne':'Beine','Beine hinten + Po':'Beine','Waden':'Waden','Bauch':'Bauch','Unterarme + Griff':'Bizeps','Cardio':'Beine','Frei + Kabel':'Brust'};
+let gymCat='Brust';
+function renderGymCats(){
+$('gymCats').innerHTML=Object.keys(gymData).map(c=>`<span class="pill ${c===gymCat?'active':''}" onclick="gymCat='${c}';renderGymCats();renderGym()">${c}</span>`).join('');
+}
+function renderGym(){
+let q=($('gymSearch').value||'').toLowerCase();
+let items=[];
+if(q){
+Object.keys(gymData).forEach(c=>gymData[c].slice(1).forEach(name=>{
+if(name.toLowerCase().includes(q))items.push({cat:c,icon:gymData[c][0],name});
+}));
+}else{
+items=gymData[gymCat].slice(1).map(name=>({cat:gymCat,icon:gymData[gymCat][0],name}));
+}
+$('gymGrid').innerHTML=items.map((m,i)=>{
+let sel=db.custom.includes(m.name);
+return `<div class="machine ${sel?'selected':''}" style="animation-delay:${i*0.03}s" onclick="toggleMachine('${m.name}')">
+<div class="icon">${m.icon}</div><b>${m.name}</b>
+<p class="muted">${m.cat}</p><b>${sel?'Ausgewählt ✓':'Hinzufügen'}</b></div>`;
+}).join('')||'<p class="muted">Nichts gefunden.</p>';
+renderCustom();
+}
+function findCat(name){
+for(let c of Object.keys(gymData))if(gymData[c].includes(name))return c;
+return 'Brust';
+}
+function toggleMachine(name){
+if(db.custom.includes(name))db.custom=db.custom.filter(x=>x!==name);
+else{db.custom.push(name);toast(name+' hinzugefügt');beep(860,.08,'triangle');if(navigator.vibrate)navigator.vibrate(22)}
+save();renderGym();
+}
+function renderCustom(){
+$('customWorkout').innerHTML=db.custom.length?
+db.custom.map((name,i)=>{
+let cat=findCat(name);
+return `<label style="background:#24211d;color:#f7f2e9;border-color:#3a352e"><input type="checkbox" onchange="if(this.checked){startTimer(90);markMuscle('${muscleOf[cat]}')}"><span>${i+1}. ${name} · 3 x 8 bis 15</span></label>`;
+}).join(''):
+'<p style="color:#d8c7a8">Noch nichts ausgewählt.</p>';
+}
+function clearCustom(){db.custom=[];save();renderGym();toast('Gelöscht')}
+function finishCustom(){
+db.custom.forEach(name=>{let m=muscleOf[findCat(name)];day.muscles[m]=(day.muscles[m]||0)+1});
+day.tasks.training=true;save();renderTasks();confetti(120);toast('Training fertig');motivate(false);
+}
+const foods=[
+['Skyr 250g',27,150],['Magerquark 250g',30,170],['Griechischer Joghurt 200g',18,190],
+['Hähnchenbrust 180g',42,200],['Putenbrust 180g',40,190],['Rinderhack mager 180g',36,320],
+['Thunfisch Dose',32,180],['Lachs 150g',30,310],['Eier 3 Stück',19,230],
+['Eiklar 200g',22,105],['Proteinshake',25,120],['Proteinriegel',20,210],
+['Milch 500ml',17,320],['Käse 2 Scheiben',12,220],['Hüttenkäse 200g',24,180],
+['Tofu 200g',24,240],['Linsen gekocht 250g',18,290],['Kichererbsen 250g',19,330],
+['Haferflocken 80g',10,300],['Reis gekocht 250g',6,325],['Nudeln gekocht 250g',11,390],
+['Kartoffeln 300g',6,230],['Brot 2 Scheiben',8,210],['Banane',1,105],
+['Apfel',0,95],['Erdnussbutter 30g',8,190],['Nüsse 30g',6,180],
+['Avocado halb',1,120],['Olivenöl 1 EL',0,120],['Pizza Stück',12,300],
+['Döner',35,650],['Burger',30,600],['Schnitzel mit Pommes',40,850],
+['Kebab Teller',45,800],['Sushi 12 Stück',18,450],['Whey mit Milch',33,240],
+['Casein Shake',24,110],['Skyr mit Haferflocken',35,430],['Rührei 4 Eier',25,310],
+['Omelett Käse',28,380]
+];
+function renderFoods(){
+let q=($('foodSearch').value||'').toLowerCase();
+let list=foods.filter(f=>f[0].toLowerCase().includes(q)).slice(0,20);
+$('foodList').innerHTML=list.map(f=>`<div class="row"><div><b>${f[0]}</b><br><span class="muted">${f[1]}g Protein · ${f[2]} kcal</span></div><button class="beige" style="width:auto;min-height:48px;padding:10px 14px" onclick="addProtein(${f[1]});toast('${f[0]} eingetragen')">+ Protein</button></div>`).join('')||'<p class="muted">Nichts gefunden.</p>';
+}
+const mealNames=['Frühstück','Mittagessen','Snack','Nach Training','Abendessen'];
+function renderMeals(){
+$('meals').innerHTML=mealNames.map(m=>`<label><input type="checkbox" ${day.meals[m]?'checked':''} onchange="day.meals['${m}']=this.checked;save();if(this.checked)toast('Mahlzeit abgehakt')"><span>${m}</span></label>`).join('');
+}
+const recipes=[
+'Skyr Bowl: Skyr, Haferflocken, Banane, Erdnussbutter. Ca. 40g Protein.',
+'Hähnchen Reis: Hähnchen, Reis, Tiefkühlgemüse, Sojasauce. Ca. 50g Protein.',
+'Thunfisch Nudeln: Nudeln, Thunfisch, Mais, leichte Mayo. Ca. 42g Protein.',
+'Eier Brot: 4 Eier Rührei, Brot, Käse. Ca. 35g Protein.',
+'Quark Nacht: Magerquark, Beeren, Honig. Ca. 32g Protein.',
+'Protein Shake Plus: Whey, Milch, Haferflocken, Banane. Ca. 40g Protein.',
+'Kartoffel Teller: Kartoffeln, Hähnchen, Quark Dip. Ca. 48g Protein.',
+'Linsen Curry: Linsen, Reis, Kokosmilch light, Curry. Ca. 24g Protein.'
+];
+function renderRecipes(){
+$('recipes').innerHTML=recipes.slice(0,4).map(r=>`<div class="row"><span>${r}</span></div>`).join('');
+}
+function randomRecipe(){
+$('recipeText').textContent=recipes[Math.floor(Math.random()*recipes.length)];
+beep(850,.08,'triangle');
+}
+function renderShopping(){
+$('shopping').innerHTML=db.shopping.map((s,i)=>`<label><input type="checkbox" ${db.shopDone[s]?'checked':''} onchange="db.shopDone['${s}']=this.checked;save()"><span>${s}</span><button class="alt" style="width:auto;min-height:44px;padding:7px 11px;margin-left:auto" onclick="event.preventDefault();db.shopping.splice(${i},1);save();renderShopping()">✕</button></label>`).join('');
+}
+function addShop(){
+if(!$('newShop').value)return;
+db.shopping.push($('newShop').value);
+$('newShop').value='';
+save();renderShopping();toast('Hinzugefügt');
+}
+function growthData(){
+let h=db.measureHistory;
+if(h.length<2)return{};
+let first=h[0].values,last=h[h.length-1].values,out={};
+Object.keys(last).forEach(k=>{if(first[k]!==undefined)out[k]=+(last[k]-first[k]).toFixed(1)});
+return out;
+}
+function renderBody(){
+let counts={Brust:0,Rücken:0,Schultern:0,Bizeps:0,Trizeps:0,Bauch:0,Beine:0,Waden:0};
+Object.values(db.days).forEach(d=>{if(d.muscles)Object.keys(counts).forEach(m=>counts[m]+=d.muscles[m]||0)});
+let growth=growthData();
+document.querySelectorAll('.muscle').forEach(el=>{
+let m=el.dataset.muscle;
+let score=(counts[m]||0)*2+Math.max(0,growth[m]||0)*3;
+el.classList.remove('m1','m2','m3','m4');
+if(score>=18)el.classList.add('m4');
+else if(score>=11)el.classList.add('m3');
+else if(score>=5)el.classList.add('m2');
+else if(score>=1)el.classList.add('m1');
+el.onclick=()=>{
+let g=growth[m];
+$('muscleInfo').textContent=m+': '+(counts[m]||0)+' mal trainiert'+(g!==undefined?', Wachstum '+(g>0?'+':'')+g+' cm':'');
+beep(760,.07,'triangle');
+};
+});
+let keys=Object.keys(growth);
+$('growthList').innerHTML=keys.length?
+'<h3>Gewachsen</h3>'+keys.map(k=>`<p><b>${k}</b> ${growth[k]>0?'+':''}${growth[k]} cm</p><div class="bar"><i style="width:${Math.min(100,Math.abs(growth[k])*22)}%"></i></div>`).join(''):
+'<p class="muted">Maße zweimal eintragen, dann zeigt die App dein Wachstum.</p>';
+}
+function saveMeasures(){
+let values={};
+document.querySelectorAll('[data-measure]').forEach(i=>{if(i.value)values[i.dataset.measure]=parseFloat(i.value)});
+if(!Object.keys(values).length){toast('Erst Maße eingeben');return}
+db.measureHistory.push({date:today,values});
+save();renderBody();confetti(50);toast('Maße gespeichert');
+}
+function drawLine(id,values,max,label){
+let c=$(id);if(!c)return;
+let x=c.getContext('2d');
+x.clearRect(0,0,c.width,c.height);
+x.strokeStyle='#e5ddcf';x.lineWidth=2;
+for(let i=1;i<4;i++){x.beginPath();x.moveTo(35,i*c.height/4);x.lineTo(c.width-15,i*c.height/4);x.stroke()}
+if(!values.length||values.every(v=>!v)){
+x.fillStyle='#8b857c';x.font='24px Arial';x.fillText('Noch keine Daten',45,150);return;
+}
+let min=Math.min(...values),mx=Math.max(...values,max||0);
+if(mx===min)mx=min+1;
+x.beginPath();x.strokeStyle='#11100e';x.lineWidth=5;x.lineJoin='round';
+values.forEach((v,i)=>{
+let px=40+i*(c.width-70)/Math.max(1,values.length-1);
+let py=c.height-35-((v-min)/(mx-min))*(c.height-75);
+i?x.lineTo(px,py):x.moveTo(px,py);
+});
+x.stroke();
+values.forEach((v,i)=>{
+let px=40+i*(c.width-70)/Math.max(1,values.length-1);
+let py=c.height-35-((v-min)/(mx-min))*(c.height-75);
+x.beginPath();x.arc(px,py,7,0,7);x.fillStyle='#e8dcc8';x.fill();x.strokeStyle='#11100e';x.stroke();
+});
+x.fillStyle='#11100e';x.font='bold 22px Arial';
+x.fillText(label+' max: '+Math.max(...values),40,32);
+}
+function drawCharts(){
+let scores=[],weights=[];
+for(let i=13;i>=0;i--){
+let d=new Date();d.setDate(d.getDate()-i);
+let k=d.toISOString().slice(0,10);
+scores.push(db.days[k]?scoreOf(db.days[k]):0);
+}
+Object.keys(db.days).sort().forEach(k=>{
+let w=parseFloat(db.days[k].weight);
+if(w)weights.push(w);
+});
+drawLine('scoreChart',scores,100,'Score');
+drawLine('weightChart',weights.slice(-14),0,'Gewicht kg');
+}
+function renderAchievements(){
+let total=Object.values(db.days).reduce((a,d)=>a+scoreOf(d),0);
+let best=Math.max(0,...Object.values(db.days).map(scoreOf));
+let trainings=Object.values(db.days).filter(d=>d.tasks&&d.tasks.training).length;
+let data=[
+['🌱','Erster Schritt','1 Tag dabei',Object.keys(db.days).length>=1],
+['🔥','70 Punkte','Ein starker Tag',best>=70],
+['🏆','Perfekt','100 Punkte',best>=100],
+['💪','Trainierer','5 Trainings',trainings>=5],
+['🦍','Maschine','15 Trainings',trainings>=15],
+['⭐','500 XP','500 XP gesammelt',total>=500],
+['👑','2000 XP','2000 XP gesammelt',total>=2000],
+['📈','Konstant','Woche über 60',parseInt($('weekScore').textContent||0)>=60]
+];
+let el=$('achievements');
+if(el)el.innerHTML=data.map(a=>`<div class="${a[3]?'unlocked':''}"><div class="icon">${a[0]}</div><b>${a[1]}</b><p class="muted">${a[2]}</p><b>${a[3]?'Freigeschaltet':'Gesperrt'}</b></div>`).join('');
+}
+function loadYouTube(){
+let v=$('ytInput').value.trim();
+let m=v.match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([A-Za-z0-9_-]{6,})/);
+loadPreset(m?m[1]:v);
+}
+function loadPreset(id){
+if(!id){toast('Link einfügen');return}
+$('ytBox').innerHTML=`<iframe src="https://www.youtube.com/embed/${id}?autoplay=1&playsinline=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+<button class="alt" onclick="window.open('https://www.youtube.com/watch?v=${id}','_blank')">In YouTube öffnen</button>`;
+}
+let songs=[],songIndex=0;
+function loadMP3s(ev){
+songs=[...ev.target.files].map(f=>({name:f.name,url:URL.createObjectURL(f)}));
+songIndex=0;playSong(0);toast(songs.length+' Songs bereit');
+}
+function playSong(i){
+if(!songs.length)return;
+songIndex=(i+songs.length)%songs.length;
+let p=$('audioPlayer');
+p.src=songs[songIndex].url;
+p.play().catch(()=>{});
+$('playlist').innerHTML=songs.map((s,j)=>`<label><input type="radio" name="s" ${j===songIndex?'checked':''} onchange="playSong(${j})"><span>${s.name}</span></label>`).join('');
+}
+$('audioPlayer').addEventListener('ended',()=>playSong(songIndex+1));
+let beatInt=null,beatStep=0;
+function drum(type){
+try{
+audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
+if(audioCtx.state==='suspended')audioCtx.resume();
+let t=audioCtx.currentTime;
+if(type==='kick'){
+let o=audioCtx.createOscillator(),g=audioCtx.createGain();
+o.frequency.setValueAtTime(150,t);
+o.frequency.exponentialRampToValueAtTime(45,t+.18);
+g.gain.setValueAtTime(.5,t);
+g.gain.exponentialRampToValueAtTime(.001,t+.22);
+o.connect(g);g.connect(audioCtx.destination);
+o.start(t);o.stop(t+.24);
+}else if(type==='hat'){
+let b=audioCtx.createBuffer(1,audioCtx.sampleRate*.05,audioCtx.sampleRate);
+let d=b.getChannelData(0);
+for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length);
+let s=audioCtx.createBufferSource(),g=audioCtx.createGain(),f=audioCtx.createBiquadFilter();
+s.buffer=b;f.type='highpass';f.frequency.value=6500;g.gain.value=.14;
+s.connect(f);f.connect(g);g.connect(audioCtx.destination);s.start(t);
+}else beep(type==='bass'?82:220,.13,'triangle');
+}catch(e){}
+}
+function startBeat(mode){
+stopBeat();beatStep=0;
+let bpm=parseInt($('bpm').value)||128;
+if(mode==='chill')bpm=Math.min(bpm,100);
+$('beatText').textContent=(mode==='gym'?'Gym Beat':'Chill Beat')+' läuft offline bei '+bpm+' BPM.';
+beatInt=setInterval(()=>{
+let s=beatStep%16;
+if(mode==='gym'){
+if(s%4===0)drum('kick');
+if(s===4||s===12)drum('snare');
+if(s%2===0)drum('hat');
+if(s===0||s===6||s===10)drum('bass');
+}else{
+if(s===0||s===8)drum('kick');
+if(s%4===2)drum('hat');
+if(s===0||s===7)drum('bass');
+}
+beatStep++;
+},60000/bpm/2);
+}
+function stopBeat(){
+if(beatInt)clearInterval(beatInt);
+beatInt=null;
+if($('beatText'))$('beatText').textContent='Gestoppt.';
+}
+let breathInt;
+function startBreath(){
+clearInterval(breathInt);
+let rounds=0,el=$('breath');
+function cycle(){
+el.textContent='Einatmen';el.className='breath in';beep(520,.14);
+setTimeout(()=>el.textContent='Halten',4000);
+setTimeout(()=>{el.textContent='Ausatmen';el.className='breath out';beep(390,.14)},8000);
+rounds++;
+if(rounds>=5){
+clearInterval(breathInt);
+setTimeout(()=>{el.textContent='Fertig';el.className='breath';toast('Atemübung fertig');confetti(40)},12000);
+}
+}
+cycle();
+breathInt=setInterval(cycle,12000);
+}
+function calcBMI(){
+let w=parseFloat($('bmiW').value),h=parseFloat($('bmiH').value)/100;
+if(!w||!h){toast('Werte eingeben');return}
+$('bmiResult').textContent='BMI: '+(w/(h*h)).toFixed(1)+' · Muskeln zählen als Gewicht, nur grob sehen.';
+}
+function calcRM(){
+let w=parseFloat($('rmW').value),r=parseFloat($('rmR').value);
+if(!w||!r){toast('Werte eingeben');return}
+let rm=w*(1+r/30);
+$('rmResult').textContent='1RM ca. '+rm.toFixed(1)+' kg · 80 Prozent sind '+(rm*.8).toFixed(1)+' kg.';
+}
+function calcPlates(){
+let target=parseFloat($('plateT').value);
+if(!target||target<20){toast('Ziel über 20 kg');return}
+let per=(target-20)/2,left=per,out=[];
+[25,20,15,10,5,2.5,1.25].forEach(p=>{while(left>=p-.001){out.push(p);left-=p}});
+$('plateResult').textContent='Pro Seite '+per+' kg: '+(out.length?out.join(' + ')+' kg':'keine Scheiben');
+}
+function saveJournal(){
+day.journal=$('journal').value;
+save();
+$('journalSaved').textContent='Gespeichert für heute.';
+toast('Tagebuch gespeichert');
+}
+function renderProfile(){
+$('pName').value=db.profile.name||'';
+$('pWeight').value=db.profile.weight||'';
+$('pGoal').value=db.profile.goal||'aufbau';
+$('pWeak').value=db.profile.weak||'Schultern';
+$('pDays').value=db.profile.days||'4';
+}
+function saveProfile(){
+db.profile={
+name:$('pName').value.trim(),
+weight:parseFloat($('pWeight').value)||'',
+goal:$('pGoal').value,
+weak:$('pWeak').value,
+days:$('pDays').value
+};
+if(db.profile.days==='3')db.split='ppl3';
+if(db.profile.days==='4')db.split='upperLower4';
+if(db.profile.days==='5')db.split='ppl5';
+save();renderTraining();renderNumbers();motivate(false);
+let g=goals();
+$('profileResult').textContent='Passt. Ca. '+g.cal+' kcal, '+g.protein+'g Protein, '+(g.water/1000).toString().replace('.',',')+' Liter Wasser. Split passend eingestellt.';
+confetti(55);toast('Profil gespeichert');
+showPage('home');
+}
+function exportData(){
+let text=JSON.stringify(db);
+$('importBox').value=text;
+if(navigator.share)navigator.share({title:'BOSS MODE Daten',text}).catch(()=>{});
+else toast('Daten stehen unten im Feld');
+}
+function importData(){
+try{db=JSON.parse($('importBox').value);save();location.reload()}
+catch(e){alert('Daten nicht erkannt')}
+}
+let now=new Date();
+$('date').textContent=now.toLocaleDateString('de-AT',{weekday:'long',day:'numeric',month:'long'});
+$('todayType').textContent=now.getDay()===4?'Rest Day':'Trainingstag';
+if(day.journal)$('journal').value=day.journal;
+renderProfile();
+renderTasks();
+renderNumbers();
+renderTraining();
+renderExercises();
+renderStretch();
+renderGymCats();
+renderGym();
+renderFoods();
+renderMeals();
+renderRecipes();
+renderShopping();
+renderBody();
+drawCharts();
+motivate(false);
+randomTip();
+</script>
+</body>
+</html>
